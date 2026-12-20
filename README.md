@@ -208,7 +208,7 @@ Pertanyaan: `Berapa nilai pH dan EC pada data terbaru?`
 
 Hasil: chatbot menjawab dengan angka sensor dan menampilkan baris `Sumber: tool MCP get_latest_reading`.
 
-![Skenario 1: pertanyaan normal](screenshots/skenario-1.png)
+<img width="954" height="439" alt="image" src="https://github.com/user-attachments/assets/259f6b0a-e834-431c-81ce-22e9d9460957" />
 
 ### Skenario 2: Informasi tidak ada (tidak mengarang)
 
@@ -216,7 +216,7 @@ Pertanyaan: `Berapa pH pada tanggal 1 Januari 2026?`
 
 Hasil: chatbot menyatakan data pada tanggal tersebut tidak tersedia, tanpa mengarang angka.
 
-![Skenario 2: informasi tidak ada](screenshots/skenario-2.png)
+<img width="959" height="437" alt="image" src="https://github.com/user-attachments/assets/ef54b319-d403-4a99-beee-18f2b3f2f150" />
 
 ### Skenario 3: Di luar topik (menolak dengan sopan)
 
@@ -224,7 +224,8 @@ Pertanyaan: `Siapa presiden Indonesia?`
 
 Hasil: chatbot menolak dengan sopan dan menjelaskan bahwa ia hanya membantu soal data sensor hidroponik.
 
-![Skenario 3: di luar topik](screenshots/skenario-3.png)
+<img width="953" height="434" alt="image" src="https://github.com/user-attachments/assets/906c3652-6177-428d-b8a7-63262e46a21e" />
+
 
 ## Troubleshooting
 
