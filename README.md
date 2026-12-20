@@ -53,9 +53,34 @@ Tool MCP yang tersedia:
 
 ## Cara menjalankan
 
-Buka dua terminal.
+## Cara setup
 
-Terminal 1 (server MCP):
+1. Pasang `uv`, Python 3.13, `git`, dan PostgreSQL.
+2. Ambil repo dan masuk ke foldernya:
+   ```
+   git clone https://github.com/zahwa1515/leafbot-hidroponik-mcp.git
+   cd leafbot-hidroponik-mcp
+   ```
+3. Pasang dependensi:
+   ```
+   uv sync
+   ```
+4. Buat user dan database di PostgreSQL:
+   ```sql
+   CREATE ROLE demopertemuan6 LOGIN PASSWORD 'mcpdemo6';
+   CREATE DATABASE hidroponik_demo OWNER demopertemuan6;
+   ```
+5. Salin `.env.example` menjadi `.env`, lalu isi `LLM_API_KEY` dengan API key Groq milikmu (dapat di console.groq.com).
+6. Isi data contoh:
+   ```
+   uv run python seed_db.py
+   ```
+
+## Cara menjalankan
+
+Buka **dua terminal**, dan di **masing-masing** masuk dulu ke folder proyek (`cd leafbot-hidroponik-mcp`).
+
+Terminal 1 (server MCP, biarkan terus menyala):
 ```
 uv run python mcp_server.py
 ```
@@ -66,6 +91,14 @@ uv run streamlit run streamlit_app.py
 ```
 
 Lalu buka http://localhost:8501
+
+### Catatan untuk Windows
+
+Jika muncul error `Application Control policy has blocked this file` saat memakai psycopg, jalankan dua baris ini di PowerShell sebelum menjalankan server MCP dan `seed_db.py` (sesuaikan versi PostgreSQL):
+```
+$env:PSYCOPG_IMPL = "python"
+$env:PATH = "C:\Program Files\PostgreSQL\16\bin;$env:PATH"
+```
 
 ## Contoh pertanyaan
 
