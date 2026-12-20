@@ -1,94 +1,105 @@
-\# LeafBot: Asisten Sensor Hidroponik (MCP)
+# LeafBot: Asisten Sensor Hidroponik (MCP)
 
+Chatbot yang menjawab pertanyaan tentang kondisi tanaman hidroponik (pH, EC, suhu air dan udara, kelembapan, level air) dari data sensor di PostgreSQL. Data diambil lewat server MCP dan dijawab oleh LLM Groq (`openai/gpt-oss-120b`). Setiap jawaban yang memakai data menyebutkan tool MCP yang dipakai sebagai sumber.
 
+## Masalah yang dipilih
 
-Chatbot yang menjawab pertanyaan tentang kondisi tanaman hidroponik (pH, EC, suhu, kelembapan, level air) dari data sensor di PostgreSQL. Data diakses lewat server MCP dan dijawab oleh LLM Groq (`openai/gpt-oss-120b`).
+Pembudidaya hidroponik perlu mengecek kondisi nutrisi dan lingkungan tanaman dengan cepat. Chatbot ini menjawab dari data sensor (data contoh) tanpa mengarang angka, mengaku tidak tahu jika data tidak ada, dan menolak pertanyaan di luar topik.
 
+## Arsitektur
 
+```
+Chat (Streamlit) -> mcp_chat.py -> LLM Groq -> memilih tool
+                                        |
+                          server MCP (mcp_server.py) -> PostgreSQL
+```
 
-\## Masalah yang dipilih
+Tool MCP yang tersedia:
 
-Pembudidaya hidroponik perlu mengecek kondisi nutrisi dan lingkungan tanaman dengan cepat. Chatbot ini menjawab dari data sensor (data contoh) tanpa mengarang angka, dan menyebutkan tool MCP yang dipakai sebagai sumber.
+| Tool | Fungsi |
+|---|---|
+| `list_tables` | Menampilkan tabel yang tersedia |
+| `get_data_summary` | Merangkum data sensor dalam rentang waktu tertentu |
+| `get_latest_reading` | Mengambil pembacaan sensor terbaru |
 
+## Struktur repo
 
+| Berkas | Fungsi |
+|---|---|
+| `mcp_server.py` | Server MCP dengan 3 tool |
+| `mcp_chat.py` | Menghubungkan chat, LLM Groq, dan server MCP |
+| `streamlit_app.py` | Tampilan chat |
+| `db.py` | Koneksi PostgreSQL |
+| `seed_db.py` | Membuat tabel dan mengisi 12 data sensor contoh |
+| `.env.example` | Contoh isi `.env` (tanpa secret) |
 
-\## Arsitektur
+## Cara setup
 
-Chat (Streamlit) -> `mcp\_chat.py` -> LLM Groq -> memilih tool -> server MCP (`mcp\_server.py`) -> PostgreSQL
+1. Pasang `uv`, Python 3.13, dan PostgreSQL.
+2. Pasang dependensi:
+   ```
+   uv sync
+   ```
+3. Buat user dan database di PostgreSQL:
+   ```sql
+   CREATE ROLE demopertemuan6 LOGIN PASSWORD 'mcpdemo6';
+   CREATE DATABASE hidroponik_demo OWNER demopertemuan6;
+   ```
+4. Salin `.env.example` menjadi `.env`, lalu isi `LLM_API_KEY` dengan API key Groq milikmu (dapat di console.groq.com).
+5. Isi data contoh:
+   ```
+   uv run python seed_db.py
+   ```
 
+## Cara menjalankan
 
+Buka dua terminal.
 
-Tool MCP: `list\_tables`, `get\_data\_summary`, `get\_latest\_reading`.
+Terminal 1 (server MCP):
+```
+uv run python mcp_server.py
+```
 
+Terminal 2 (chat):
+```
+uv run streamlit run streamlit_app.py
+```
 
+Lalu buka http://localhost:8501
 
-\## Cara setup
+## Contoh pertanyaan
 
-1\. Pasang `uv`, Python 3.13, dan PostgreSQL.
+- Berapa nilai pH dan EC pada data terbaru?
+- Rangkum data sensor 12 jam terakhir.
+- Tabel apa saja yang tersedia?
 
-2\. Pasang dependensi: `uv sync`
+## Demo 3 skenario
 
-3\. Buat user `demopertemuan6` (password `mcpdemo6`) dan database `hidroponik\_demo`.
+### Skenario 1: Pertanyaan normal (menampilkan sumber tool)
 
-4\. Salin `.env.example` menjadi `.env`, lalu isi `LLM\_API\_KEY` dengan API key Groq milikmu.
+Pertanyaan: `Berapa nilai pH dan EC pada data terbaru?`
 
-5\. Isi data contoh: `uv run python seed\_db.py`
+Hasil: chatbot menjawab dengan angka sensor dan menampilkan baris sumber tool MCP yang dipakai.
 
+<img width="953" height="436" alt="image" src="https://github.com/user-attachments/assets/6d74b5ee-6c86-4087-b833-889d85b748dc" />
 
+### Skenario 2: Informasi tidak ada (tidak mengarang)
 
-\## Cara menjalankan
+Pertanyaan: `Berapa pH pada tanggal 1 Januari 2026?`
 
-Terminal 1 (server MCP): `uv run python mcp\_server.py`
+Hasil: chatbot menyatakan bahwa data pada tanggal tersebut tidak tersedia, tanpa mengarang angka.
 
+<img width="951" height="433" alt="image" src="https://github.com/user-attachments/assets/ca2049e3-617c-4e93-a5a0-03dcf4137279" />
 
 
-Terminal 2 (chat): `uv run streamlit run streamlit\_app.py`
+### Skenario 3: Di luar topik (menolak dengan sopan)
 
+Pertanyaan: `Siapa presiden Indonesia?`
 
+Hasil: chatbot menolak dengan sopan dan menjelaskan bahwa ia hanya membantu soal data sensor hidroponik.
 
-Buka http://localhost:8501
+<img width="955" height="440" alt="image" src="https://github.com/user-attachments/assets/f22ce2d5-6592-4860-b71d-77608b8d749d" />
 
+## Catatan keamanan
 
-
-\## Contoh pertanyaan
-
-\- Berapa nilai pH dan EC pada data terbaru?
-
-\- Rangkum data sensor 12 jam terakhir.
-
-\- Tabel apa saja yang tersedia?
-
-
-
-\## Demo 3 skenario
-
-
-
-\*\*1. Pertanyaan normal (menampilkan sumber tool)\*\*
-
-
-
-!\[skenario 1](screenshots/skenario-1.png)
-
-
-
-\*\*2. Informasi tidak ada (tidak mengarang)\*\*
-
-
-
-!\[skenario 2](screenshots/skenario-2.png)
-
-
-
-\*\*3. Di luar topik (menolak dengan sopan)\*\*
-
-
-
-!\[skenario 3](screenshots/skenario-3.png)
-
-
-
-\## Catatan keamanan
-
-Berkas `.env` berisi API key dan tidak di-upload (lihat `.gitignore`). Gunakan `.env.example` sebagai acuan.
-
+Berkas `.env` berisi API key dan tidak di-upload (dikecualikan lewat `.gitignore`). Gunakan `.env.example` sebagai acuan.
